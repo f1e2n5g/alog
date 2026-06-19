@@ -531,20 +531,21 @@ export async function incrementClaps(
 ): Promise<{ total: number; visitor_count: number }> {
   const MAX_PER_VISITOR = 10;
 
-  await db.prepare(`
-    INSERT INTO claps(post_id, visitor_hash, count)
-    VALUES (?, ?, ?)
-    ON CONFLICT(post_id, visitor_hash) DO UPDATE SET
-      count = MIN(count + ?, ?),
-      updated_at = datetime('now')
-  `).bind(postId, visitorHash, Math.min(amount, MAX_PER_VISITOR), amount, MAX_PER_VISITOR).run();
-
-  // 同步更新 posts.claps 總數
-  await db.prepare(`
-    UPDATE posts SET claps = (
-      SELECT COALESCE(SUM(count), 0) FROM claps WHERE post_id = ?
-    ) WHERE id = ?
-  `).bind(postId, postId).run();
+  // 批次：claps 表 upsert + posts.claps 同步更新，合併成一次 batch
+  await db.batch([
+    db.prepare(`
+      INSERT INTO claps(post_id, visitor_hash, count)
+      VALUES (?, ?, ?)
+      ON CONFLICT(post_id, visitor_hash) DO UPDATE SET
+        count = MIN(count + ?, ?),
+        updated_at = datetime('now')
+    `).bind(postId, visitorHash, Math.min(amount, MAX_PER_VISITOR), amount, MAX_PER_VISITOR),
+    db.prepare(`
+      UPDATE posts SET claps = (
+        SELECT COALESCE(SUM(count), 0) FROM claps WHERE post_id = ?
+      ) WHERE id = ?
+    `).bind(postId, postId),
+  ]);
 
   const row = await db.prepare(`
     SELECT
