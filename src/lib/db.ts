@@ -3,6 +3,8 @@
  * 所有查詢使用參數化語句，避免 SQL 注入
  */
 
+import { escapeLike } from './api/validate';
+
 export type Channel = string;
 export type PostStatus = 'draft' | 'published' | 'archived' | 'scheduled';
 export type TranslationLang = 'zh-CN' | 'en';
@@ -788,8 +790,8 @@ export async function getAdminPosts(
   if (channel) { conditions.push('channel = ?'); params.push(channel); }
   if (featured !== undefined) { conditions.push('featured = ?'); params.push(featured ? 1 : 0); }
   if (search) {
-    conditions.push('(title LIKE ? OR excerpt LIKE ?)');
-    const like = `%${search}%`;
+    conditions.push(`(title LIKE ? ESCAPE '\\' OR excerpt LIKE ? ESCAPE '\\')`);
+    const like = `%${escapeLike(search)}%`;
     params.push(like, like);
   }
 
