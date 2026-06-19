@@ -109,7 +109,7 @@ export function parseSeoKeywords(v: unknown): string | undefined {
 }
 ```
 
-**Replaces 7 occurrences**:
+**Replaces 8 occurrences**:
 - `src/lib/api/routes/admin/posts.ts:95`
 - `src/lib/api/routes/admin/posts-translations.ts:74`
 - `src/lib/api/routes/v1/posts.ts:75`
@@ -210,11 +210,10 @@ export function buildPostBody(
 
 ## Files Affected
 
-**Modified (8)**:
+**Modified (11)**:
 - `src/lib/api/errors.ts` — add `INVALID_PARENT_ID` code, stop leaking error.message
 - `src/lib/api/validate.ts` — add `parseSeoKeywords`, `escapeLike`, fix dead `pick` import reference
 - `src/lib/db.ts` — column whitelists, batch sync, Map grouping, LIKE escaping, batched incrementClaps
-- `src/lib/api/middlewares/auth.ts` — no change (was clean)
 - `src/lib/api/routes/admin/posts.ts` — slug check, status validation, buildPostBody, parseSeoKeywords, error logging, remove dead `if (old)`
 - `src/lib/api/routes/admin/comments.ts` — existence checks
 - `src/lib/api/routes/admin/posts-translations.ts` — parseSeoKeywords
