@@ -85,7 +85,7 @@ export async function renderAndSavePost(
     publishedAt = body.publish_at;
   }
 
-  const seoKeywords = asString(body.seo_keywords).trim().slice(0, 500);
+  const seoKeywords = parseSeoKeywords(body.seo_keywords) ?? '';
   const featured = asBoolInt(body.featured);
   const excerpt = asString(body.excerpt).trim() || rendered.excerpt;
   const coverKey = body.cover_key ?? null;
@@ -152,7 +152,7 @@ async function autoSyncZhCN(
       content_md: t2s(body.content_md),
       content_html: t2s(rendered.html),
       toc: rendered.toc,
-      seo_keywords: asString(body.seo_keywords).trim().slice(0, 500),
+      seo_keywords: parseSeoKeywords(body.seo_keywords) ?? '',
       auto_converted: true,
     });
     return;
@@ -167,7 +167,7 @@ async function autoSyncZhCN(
       content_md: t2s(body.content_md),
       content_html: t2s(rendered.html),
       toc: rendered.toc,
-      seo_keywords: asString(body.seo_keywords).trim().slice(0, 500),
+      seo_keywords: parseSeoKeywords(body.seo_keywords) ?? '',
       auto_converted: true,
     });
   }
