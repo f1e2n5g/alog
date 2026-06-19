@@ -423,13 +423,17 @@ export async function getArchive(db: D1Database): Promise<{ ym: string; posts: P
     ORDER BY published_at DESC
   `).all<Post & { ym: string }>();
 
-  const groups: { ym: string; posts: Post[] }[] = [];
+  // 用 Map 分組（O(n)），原寫法是 Array.find 線性掃描（O(n²)）
+  const groupMap = new Map<string, { ym: string; posts: Post[] }>();
   for (const row of results ?? []) {
-    let g = groups.find(x => x.ym === row.ym);
-    if (!g) { g = { ym: row.ym, posts: [] }; groups.push(g); }
+    let g = groupMap.get(row.ym);
+    if (!g) {
+      g = { ym: row.ym, posts: [] };
+      groupMap.set(row.ym, g);
+    }
     g.posts.push(row);
   }
-  return groups;
+  return Array.from(groupMap.values());
 }
 
 /** 依 slug 取單一標籤 */
@@ -474,15 +478,19 @@ export async function getApprovedComments(db: D1Database, postId: number): Promi
 
   const comments = results ?? [];
 
-  // 組成巢狀結構
-  const topLevel = comments.filter(c => !c.parent_id);
-  const replies   = comments.filter(c => c.parent_id);
-
-  for (const top of topLevel) {
-    top.replies = replies.filter(r => r.parent_id === top.id);
+  // 用 Map 索引 replies，O(n)；原寫法是 topLevel * replies 雙重 filter（O(n²)）
+  const repliesByParent = new Map<number, Comment[]>();
+  for (const c of comments) {
+    if (c.parent_id) {
+      const list = repliesByParent.get(c.parent_id);
+      if (list) list.push(c);
+      else repliesByParent.set(c.parent_id, [c]);
+    }
   }
 
-  return topLevel;
+  return comments
+    .filter((c) => !c.parent_id)
+    .map((top) => ({ ...top, replies: repliesByParent.get(top.id) ?? [] }));
 }
 
 export async function createComment(
