@@ -16,7 +16,7 @@ import { requireApiKey } from '../../middlewares/auth';
 import { errorResponse } from '../../errors';
 import { parseId, requireFields, pick } from '../../validate';
 import { v1RateLimit } from '../../middlewares/ratelimit';
-import { renderAndSavePost, buildPostBody, assertSlugAvailable, type PostBody } from '../../helpers/posts';
+import { renderAndSavePost, buildPostBody, assertSlugAvailable } from '../../helpers/posts';
 import { getAdminPosts, getPostById, syncPostTags, type PostStatus } from '@lib/db';
 import type { Bindings } from '../../context';
 
@@ -69,6 +69,7 @@ r.post('/', async (c) => {
   }
 
   const postBody = buildPostBody(body as Record<string, unknown>, null);
+  postBody.status = 'draft'; // 外部 API 永遠只能建立草稿
 
   const { id } = await renderAndSavePost(c.env, postBody, undefined, {
     defaultStatus: 'draft',  // 強制 draft
@@ -88,8 +89,19 @@ r.put('/:id', async (c) => {
 
   // 只允許修改 draft
   const current = await c.env.DB.prepare(
-    `SELECT status, cover_key FROM posts WHERE id = ? AND deleted_at IS NULL`
-  ).bind(id).first<{ status: string; cover_key: string | null }>();
+    `SELECT title, slug, channel, content_md, excerpt, seo_keywords, cover_key, featured, status
+     FROM posts WHERE id = ? AND deleted_at IS NULL`
+  ).bind(id).first<{
+    title: string;
+    slug: string;
+    channel: string;
+    content_md: string;
+    excerpt: string | null;
+    seo_keywords: string | null;
+    cover_key: string | null;
+    featured: number;
+    status: string;
+  }>();
   if (!current) return errorResponse(c, 'NOT_FOUND', 'not found', 404);
   if (current.status !== 'draft') {
     return errorResponse(c, 'NOT_DRAFT', 'only draft posts can be modified via this API', 403);
@@ -113,7 +125,8 @@ r.put('/:id', async (c) => {
     }
   }
 
-  const postBody = buildPostBody(bodyTyped as Record<string, unknown>, current.cover_key);
+  const postBody = buildPostBody({ ...current, ...bodyTyped }, current.cover_key);
+  postBody.status = 'draft';
 
   await renderAndSavePost(c.env, postBody, id, { defaultStatus: 'draft' });
 

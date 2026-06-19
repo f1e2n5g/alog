@@ -10,8 +10,8 @@ import { Hono } from 'hono';
 import { requireAdmin } from '../../middlewares/auth';
 import { errorResponse } from '../../errors';
 import { parseId, requireFields } from '../../validate';
-import { renderAndSavePost, buildPostBody, assertSlugAvailable, type PostBody } from '../../helpers/posts';
-import { getAdminPosts, softDeletePost, syncPostTags, getPostById, ensureFeaturedOrder, reorderFeaturedPost, type PostStatus } from '@lib/db';
+import { renderAndSavePost, buildPostBody, assertSlugAvailable } from '../../helpers/posts';
+import { getAdminPosts, softDeletePost, syncPostTags, ensureFeaturedOrder, reorderFeaturedPost, type PostStatus } from '@lib/db';
 import type { Bindings } from '../../context';
 
 const r = new Hono<{ Bindings: Bindings }>();
@@ -68,7 +68,8 @@ r.post('/', async (c) => {
     throw e;
   }
 
-  const { id, status, publishedAt } = await renderAndSavePost(c.env, body as PostBody, undefined);
+  const postBody = buildPostBody(body as Record<string, unknown>, null);
+  const { id, status, publishedAt } = await renderAndSavePost(c.env, postBody, undefined);
 
   if (Array.isArray(body.tags)) {
     await syncPostTags(c.env.DB, id, body.tags.filter((t: unknown) => typeof t === 'string'));
@@ -89,8 +90,19 @@ r.put('/:id', async (c) => {
 
   // 取出舊 title/content_md 寫進版本歷史
   const old = await c.env.DB.prepare(
-    `SELECT title, content_md, cover_key FROM posts WHERE id = ? AND deleted_at IS NULL`
-  ).bind(id).first<{ title: string; content_md: string; cover_key: string | null }>();
+    `SELECT title, slug, channel, content_md, excerpt, seo_keywords, cover_key, featured, status
+     FROM posts WHERE id = ? AND deleted_at IS NULL`
+  ).bind(id).first<{
+    title: string;
+    slug: string;
+    channel: string;
+    content_md: string;
+    excerpt: string | null;
+    seo_keywords: string | null;
+    cover_key: string | null;
+    featured: number;
+    status: PostStatus;
+  }>();
   if (!old) return errorResponse(c, 'NOT_FOUND', 'not found', 404);
 
   // 寫入版本歷史（保留舊 title/content_md）
@@ -106,7 +118,7 @@ r.put('/:id', async (c) => {
     return errorResponse(c, 'INVALID_STATUS', 'invalid status', 400);
   }
 
-  const postBody = buildPostBody(bodyTyped, old.cover_key);
+  const postBody = buildPostBody({ ...old, ...bodyTyped }, old.cover_key);
 
   const { status, publishedAt } = await renderAndSavePost(
     c.env,
