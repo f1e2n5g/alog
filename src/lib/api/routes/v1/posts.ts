@@ -75,7 +75,7 @@ r.post('/', async (c) => {
   });
 
   if (Array.isArray(body.tags)) {
-    await syncPostTags(c.env.DB, id, body.tags.filter((t): t is string => typeof t === 'string'));
+    await syncPostTags(c.env.DB, id, (body.tags as unknown[]).filter((t): t is string => typeof t === 'string'));
   }
 
   return c.json({ id, status: 'draft' }, 201);
@@ -118,7 +118,7 @@ r.put('/:id', async (c) => {
   await renderAndSavePost(c.env, postBody, id, { defaultStatus: 'draft' });
 
   if (Array.isArray(body.tags)) {
-    await syncPostTags(c.env.DB, id, body.tags.filter((t): t is string => typeof t === 'string'));
+    await syncPostTags(c.env.DB, id, (body.tags as unknown[]).filter((t): t is string => typeof t === 'string'));
   }
 
   return c.json({ ok: true });
