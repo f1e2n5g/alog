@@ -685,18 +685,37 @@ export async function softDeletePost(db: D1Database, id: number): Promise<void> 
 }
 
 export async function syncPostTags(db: D1Database, postId: number, tagNames: string[]): Promise<void> {
-  // 刪除舊關聯
+  // 先刪除舊關聯
   await db.prepare(`DELETE FROM post_tags WHERE post_id = ?`).bind(postId).run();
 
-  for (const name of tagNames) {
-    const slug = name.toLowerCase().replace(/\s+/g, '-');
-    // upsert tag
-    await db.prepare(`INSERT OR IGNORE INTO tags(name, slug) VALUES (?, ?)`).bind(name, slug).run();
-    const tag = await db.prepare(`SELECT id FROM tags WHERE slug = ?`).bind(slug).first<{ id: number }>();
-    if (tag) {
-      await db.prepare(`INSERT OR IGNORE INTO post_tags(post_id, tag_id) VALUES (?, ?)`).bind(postId, tag.id).run();
-    }
-  }
+  if (!tagNames.length) return;
+
+  // 正規化：去空白 + 轉 slug
+  const normalized = tagNames
+    .map((name) => ({ name: name.trim(), slug: name.trim().toLowerCase().replace(/\s+/g, '-') }))
+    .filter((t) => t.slug);
+
+  if (!normalized.length) return;
+
+  // Phase 1：批次 upsert 所有 tags
+  const tagInserts = normalized.map((t) =>
+    db.prepare(`INSERT OR IGNORE INTO tags(name, slug) VALUES (?, ?)`).bind(t.name, t.slug)
+  );
+  await db.batch(tagInserts);
+
+  // 一次 SELECT 拿回所有 ID（in-clause）
+  const slugs = normalized.map((t) => t.slug);
+  const placeholders = slugs.map(() => '?').join(',');
+  const { results: tagRows } = await db
+    .prepare(`SELECT id, slug FROM tags WHERE slug IN (${placeholders})`)
+    .bind(...slugs)
+    .all<{ id: number; slug: string }>();
+
+  // Phase 2：批次建立 post_tags 關聯
+  const relInserts = (tagRows ?? []).map((row) =>
+    db.prepare(`INSERT OR IGNORE INTO post_tags(post_id, tag_id) VALUES (?, ?)`).bind(postId, row.id)
+  );
+  if (relInserts.length) await db.batch(relInserts);
 }
 
 // ── 後台列表 ──────────────────────────────────────
