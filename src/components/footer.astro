@@ -1,0 +1,78 @@
+---
+/**
+ * Footer.astro — 頁尾元件
+ */
+import { t, localePath, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+  siteName: string;
+  siteTagline: string;
+  isMainlandMarket: boolean;
+}
+
+const { lang, siteName, siteTagline, isMainlandMarket } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="footer-inner container">
+    <div class="footer-brand">
+      <span class="copy">{t(lang, 'footer.rights', { name: siteName })}</span>
+      <span class="tagline">{siteTagline}</span>
+    </div>
+    {!isMainlandMarket && (
+      <div class="footer-social">
+        <a href="https://www.threads.net/@aciemind" rel="me noopener noreferrer" target="_blank" aria-label="Threads">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.05 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.628-.02 4.367-.631 5.813-2.045 1.65-1.613 1.62-3.593 1.094-4.798-.31-.71-.873-1.3-1.628-1.75-.273 1.91-.838 3.347-1.701 4.327-1.16 1.318-2.819 1.94-4.937 1.846-1.594-.07-3.13-.642-4.034-1.673-1.05-1.196-1.448-2.793-1.06-4.354.43-1.728 2.122-2.91 4.518-3.16.704-.073 1.36-.085 1.96-.04.072-.43.108-.798.108-1.103 0-1.42-.747-2.108-2.282-2.108h-.025c-.946 0-1.717.388-2.157 1.094l-1.728-1.165c.736-1.092 1.917-1.717 3.408-1.717h.04c2.93.018 4.474 1.71 4.474 4.892 0 .096-.003.197-.008.301.864.345 1.583.846 2.139 1.495 1.022 1.193 1.327 2.81.74 4.55-.69 2.043-2.665 3.524-5.555 3.524z"/></svg>
+        </a>
+        <a href="https://t.me/aciemind" rel="me noopener noreferrer" target="_blank" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.061 3.345-.479.329-.913.489-1.302.481-.428-.009-1.252-.242-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/share/1CBt3euTnG/" rel="me noopener noreferrer" target="_blank" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647z"/></svg>
+        </a>
+        <a href="https://lin.ee/9qAkPpS" rel="me noopener noreferrer" target="_blank" aria-label="LINE">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .63.283.63.63 0 .344-.282.629-.63.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+        </a>
+      </div>
+    )}
+    <div class="footer-links">
+      <a href={localePath(lang, '/archive')}>{t(lang, 'footer.archive')}</a>
+      <a href={localePath(lang, '/tags')}>{t(lang, 'footer.tags')}</a>
+      <a href={localePath(lang, '/popular')}>{t(lang, 'footer.popular')}</a>
+      <a href={localePath(lang, '/privacy')}>{t(lang, 'footer.privacy')}</a>
+      <a href={localePath(lang, '/terms')}>{t(lang, 'footer.terms')}</a>
+      <a href={localePath(lang, '/rss.xml')} aria-label="RSS">RSS</a>
+      {!isMainlandMarket && <a href="https://github.com/f1e2n5g" rel="me noopener noreferrer" target="_blank">GitHub</a>}
+      <a href="/sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .copy { font-family: var(--mono); letter-spacing: .1em; }
+  .footer-brand { display: flex; flex-direction: column; gap: 4px; }
+  .tagline { font-family: var(--mono); font-size: 11px; letter-spacing: .15em; color: var(--text-muted); }
+  .footer-links { display: flex; gap: 18px; }
+  .footer-links a { color: var(--text-dim); font-size: 12px; }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-social { display: flex; gap: 16px; align-items: center; }
+  .footer-social a { color: var(--text-dim); display: inline-flex; transition: color .2s var(--ease); }
+  .footer-social a:hover { color: var(--gold); }
+  .footer-social svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+</style>

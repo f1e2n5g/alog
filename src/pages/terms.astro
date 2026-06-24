@@ -1,0 +1,293 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t, getLocaleFromAstro, type Locale } from '@/i18n';
+
+const lang = getLocaleFromAstro(Astro);
+
+const CONTACT_EMAIL = 'f1e2n5g@gmail.com';
+const UPDATED = '2026-06-24';
+
+type Section = { h: string; p?: string[]; ul?: string[] };
+type Doc = { title: string; subtitle: string; updatedLabel: string; sections: Section[] };
+
+const docs: Record<Locale, Doc> = {
+  'zh-TW': {
+    title: '免責聲明與使用條款',
+    subtitle: '閱讀本站內容前，請務必了解以下聲明',
+    updatedLabel: '最後更新',
+    sections: [
+      {
+        h: '1. 接受條款',
+        p: [
+          `歡迎使用 Aciemind（銳利思維，aciemind.com，以下稱「本站」）。當你瀏覽或使用本站時，即表示你已閱讀、理解並同意本使用條款與下列免責聲明。若不同意，請停止使用本站。`,
+        ],
+      },
+      {
+        h: '2. 內容性質：僅供參考，非專業建議',
+        p: [
+          '本站所有文章、數據與觀點，僅基於作者個人經驗與研究，供教育與資訊參考之用，不構成任何投資、財務、法律、稅務或其他專業建議。',
+          '你應就自身情況諮詢具備資格的專業人士後再做決定。依本站內容所為之任何行為，風險與後果由你自行承擔。',
+        ],
+      },
+      {
+        h: '3. 投資與期權風險警示',
+        p: [
+          '本站部分內容涉及股票、期權等金融商品。金融市場具高度風險，期權交易尤其可能在短時間內造成本金的重大甚至全部損失。',
+          '過往績效不代表未來表現。任何提及的策略、標的或數字，皆為個人紀錄或舉例說明，並非推薦或邀約買賣。請勿將本站內容視為交易訊號或獲利保證。',
+        ],
+      },
+      {
+        h: '4. 命理與玄學內容聲明',
+        p: [
+          '本站關於紫微斗數、八字、河洛等命理玄學的內容，屬於文化研究與個人興趣探討，僅供參考娛樂，不具科學驗證效力，亦不應作為人生重大決策的唯一依據。',
+        ],
+      },
+      {
+        h: '5. 責任限制',
+        p: [
+          '本站內容依「現狀」提供，不對其完整性、即時性或正確性作任何明示或默示的保證。對於因使用或無法使用本站、或依賴本站內容所生之任何直接、間接、附帶或衍生之損失，本站與作者在法律允許範圍內不負任何責任。',
+        ],
+      },
+      {
+        h: '6. 智慧財產權',
+        p: [
+          '除另有註明外，本站的文字、圖像與設計均為作者所有，受著作權法保護。歡迎在註明出處並連結回本站的前提下分享引用；未經書面同意，不得大量複製、轉載或作商業用途。',
+        ],
+      },
+      {
+        h: '7. 第三方連結與廣告',
+        p: [
+          '本站可能包含第三方網站連結及由 Google AdSense 等服務放送的廣告。本站不對第三方網站或廣告內容負責，點擊前請自行判斷。廣告的顯示不代表本站之背書。',
+        ],
+      },
+      {
+        h: '8. 使用者留言',
+        p: [
+          '使用者留言內容由發表者自行負責，不代表本站立場。本站保留移除違法、不當或廣告性留言的權利。',
+        ],
+      },
+      {
+        h: '9. 條款修改',
+        p: ['本站得隨時修改本條款，修改後將公告於本頁並更新「最後更新」日期。持續使用本站即視為接受修改後之條款。'],
+      },
+      {
+        h: '10. 聯絡我們',
+        p: [`如對本聲明有任何疑問，歡迎來信：${CONTACT_EMAIL}`],
+      },
+    ],
+  },
+  'zh-CN': {
+    title: '免责声明与使用条款',
+    subtitle: '阅读本站内容前，请务必了解以下声明',
+    updatedLabel: '最后更新',
+    sections: [
+      {
+        h: '1. 接受条款',
+        p: [
+          `欢迎使用 Aciemind（锐利思维，aciemind.com，以下称“本站”）。当你浏览或使用本站时，即表示你已阅读、理解并同意本使用条款与下列免责声明。若不同意，请停止使用本站。`,
+        ],
+      },
+      {
+        h: '2. 内容性质：仅供参考，非专业建议',
+        p: [
+          '本站所有文章、数据与观点，仅基于作者个人经验与研究，供教育与信息参考之用，不构成任何投资、财务、法律、税务或其他专业建议。',
+          '你应就自身情况咨询具备资格的专业人士后再做决定。依本站内容所做的任何行为，风险与后果由你自行承担。',
+        ],
+      },
+      {
+        h: '3. 投资与期权风险警示',
+        p: [
+          '本站部分内容涉及股票、期权等金融商品。金融市场具有高度风险，期权交易尤其可能在短时间内造成本金的重大甚至全部损失。',
+          '过往业绩不代表未来表现。任何提及的策略、标的或数字，皆为个人记录或举例说明，并非推荐或要约买卖。请勿将本站内容视为交易信号或盈利保证。',
+        ],
+      },
+      {
+        h: '4. 命理与玄学内容声明',
+        p: [
+          '本站关于紫微斗数、八字、河洛等命理玄学的内容，属于文化研究与个人兴趣探讨，仅供参考娱乐，不具科学验证效力，亦不应作为人生重大决策的唯一依据。',
+        ],
+      },
+      {
+        h: '5. 责任限制',
+        p: [
+          '本站内容按“现状”提供，不对其完整性、即时性或正确性作任何明示或默示的保证。对于因使用或无法使用本站、或依赖本站内容所产生的任何直接、间接、附带或衍生的损失，本站与作者在法律允许范围内不负任何责任。',
+        ],
+      },
+      {
+        h: '6. 知识产权',
+        p: [
+          '除另有注明外，本站的文字、图像与设计均为作者所有，受著作权法保护。欢迎在注明出处并链接回本站的前提下分享引用；未经书面同意，不得大量复制、转载或作商业用途。',
+        ],
+      },
+      {
+        h: '7. 第三方链接与广告',
+        p: [
+          '本站可能包含第三方网站链接及由 Google AdSense 等服务投放的广告。本站不对第三方网站或广告内容负责，点击前请自行判断。广告的显示不代表本站之背书。',
+        ],
+      },
+      {
+        h: '8. 用户评论',
+        p: [
+          '用户评论内容由发表者自行负责，不代表本站立场。本站保留移除违法、不当或广告性评论的权利。',
+        ],
+      },
+      {
+        h: '9. 条款修改',
+        p: ['本站可随时修改本条款，修改后将公告于本页并更新“最后更新”日期。继续使用本站即视为接受修改后之条款。'],
+      },
+      {
+        h: '10. 联系我们',
+        p: [`如对本声明有任何疑问，欢迎来信：${CONTACT_EMAIL}`],
+      },
+    ],
+  },
+  en: {
+    title: 'Disclaimer & Terms of Use',
+    subtitle: 'Please read the following before using this site',
+    updatedLabel: 'Last updated',
+    sections: [
+      {
+        h: '1. Acceptance of Terms',
+        p: [
+          `Welcome to Aciemind (aciemind.com, the "Site"). By browsing or using the Site, you confirm that you have read, understood, and agree to these Terms of Use and the disclaimers below. If you do not agree, please stop using the Site.`,
+        ],
+      },
+      {
+        h: '2. Nature of Content: Informational Only, Not Professional Advice',
+        p: [
+          'All articles, data, and opinions on this Site are based solely on the author’s personal experience and research and are provided for educational and informational purposes only. They do not constitute investment, financial, legal, tax, or any other professional advice.',
+          'You should consult a qualified professional regarding your own circumstances before making any decision. Any action you take based on this Site’s content is at your own risk.',
+        ],
+      },
+      {
+        h: '3. Investment and Options Risk Warning',
+        p: [
+          'Some content on this Site concerns stocks, options, and other financial instruments. Financial markets carry significant risk, and options trading in particular can lead to substantial or total loss of capital in a short period.',
+          'Past performance does not indicate future results. Any strategy, instrument, or figure mentioned is a personal record or illustrative example only, and is not a recommendation or an offer to buy or sell. Do not treat this Site’s content as trading signals or a guarantee of profit.',
+        ],
+      },
+      {
+        h: '4. Metaphysics and Divination Content',
+        p: [
+          'Content on this Site relating to Zi Wei Dou Shu, BaZi, He Luo, and other forms of metaphysics or divination is offered as cultural research and personal interest, for reference and entertainment only. It is not scientifically validated and should not be the sole basis for any major life decision.',
+        ],
+      },
+      {
+        h: '5. Limitation of Liability',
+        p: [
+          'Content on this Site is provided "as is" without any express or implied warranty as to its completeness, timeliness, or accuracy. To the extent permitted by law, the Site and its author are not liable for any direct, indirect, incidental, or consequential loss arising from the use of, inability to use, or reliance on this Site’s content.',
+        ],
+      },
+      {
+        h: '6. Intellectual Property',
+        p: [
+          'Unless otherwise noted, the text, images, and design on this Site belong to the author and are protected by copyright law. You are welcome to share and quote with attribution and a link back to this Site. Mass reproduction, republication, or commercial use without written consent is not permitted.',
+        ],
+      },
+      {
+        h: '7. Third-Party Links and Advertising',
+        p: [
+          'This Site may contain links to third-party websites and advertisements served by services such as Google AdSense. The Site is not responsible for the content of third-party websites or ads; use your own judgment before clicking. The display of an ad does not imply endorsement by this Site.',
+        ],
+      },
+      {
+        h: '8. User Comments',
+        p: [
+          'Users are solely responsible for the comments they post, which do not represent the views of this Site. The Site reserves the right to remove unlawful, inappropriate, or promotional comments.',
+        ],
+      },
+      {
+        h: '9. Changes to Terms',
+        p: ['The Site may revise these Terms at any time. Revisions will be posted on this page and reflected in the "Last updated" date. Continued use of the Site constitutes acceptance of the revised Terms.'],
+      },
+      {
+        h: '10. Contact Us',
+        p: [`If you have any questions about this notice, please email us at ${CONTACT_EMAIL}.`],
+      },
+    ],
+  },
+};
+
+const doc = docs[lang];
+---
+
+<BaseLayout title={doc.title} description={doc.subtitle}>
+  <div class="legal-page container">
+    <header class="legal-header">
+      <h1>{doc.title}</h1>
+      <p class="subtitle">{doc.subtitle}</p>
+      <p class="updated">{doc.updatedLabel}：{UPDATED}</p>
+    </header>
+
+    <article class="legal-body">
+      {doc.sections.map(sec => (
+        <section class="legal-section">
+          <h2>{sec.h}</h2>
+          {sec.p?.map(para => <p>{para}</p>)}
+          {sec.ul && (
+            <ul>
+              {sec.ul.map(item => <li>{item}</li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-page { padding: 60px 20px 80px; max-width: 820px; }
+
+  .legal-header { margin-bottom: 40px; }
+  .legal-header h1 {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 36px;
+    color: var(--text-bright);
+    letter-spacing: .04em;
+    line-height: 1.2;
+  }
+  .subtitle {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--text-dim);
+  }
+  .updated {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: .05em;
+  }
+
+  .legal-section { margin-bottom: 32px; }
+  .legal-section h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--gold);
+    margin-bottom: 14px;
+    letter-spacing: .04em;
+  }
+  .legal-section p {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.9;
+    margin-bottom: 12px;
+  }
+  .legal-section ul {
+    margin: 4px 0 12px;
+    padding-left: 22px;
+  }
+  .legal-section li {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 8px;
+    list-style: disc;
+  }
+
+  @media (max-width: 768px) {
+    .legal-header h1 { font-size: 28px; }
+  }
+</style>

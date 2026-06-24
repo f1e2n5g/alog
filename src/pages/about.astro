@@ -1,0 +1,327 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t, getLocaleFromAstro, localePath } from '@/i18n';
+
+const lang = getLocaleFromAstro(Astro);
+const isMainlandMarket = lang === 'zh-CN';
+
+const timelineKeys = ['2014', '2016', '2022', '2024', '2025', '2026'] as const;
+const skills = [
+  { key: 'options', pct: 80, cls: 'g' },
+  { key: 'ziwei',   pct: 70, cls: 'v' },
+  { key: 'python',  pct: 65, cls: 'j' },
+  { key: 'bazi',    pct: 65, cls: 'v' },
+  { key: 'linux',   pct: 60, cls: 'j' },
+  { key: 'vibe',    pct: 55, cls: 'i' },
+  { key: 'docker',  pct: 45, cls: 'j' },
+  { key: 'react',   pct: 40, cls: 'i' },
+] as const;
+
+const contactEmail = 'f1e2n5g@gmail.com';
+const contactLinks = isMainlandMarket
+  ? [
+      { href: `mailto:${contactEmail}`, label: contactEmail, icon: '✉', external: false },
+      { href: localePath(lang, '/rss.xml'), label: 'RSS', icon: 'RSS', external: false },
+      { href: localePath(lang, '/search'), label: '站内搜索', icon: '⌕', external: false },
+    ]
+  : [
+      { href: `mailto:${contactEmail}`, label: contactEmail, icon: '✉', external: false },
+      { href: 'https://github.com/f1e2n5g', label: 'GitHub', icon: '⌨', external: true },
+    ];
+---
+
+<BaseLayout
+  title={t(lang, 'about.title')}
+  description={t(lang, 'about.desc')}
+>
+  <div class="about-page container">
+    <header class="about-header">
+      <div class="hero-eyebrow">ABOUT ME</div>
+      <h1>武貪修羅</h1>
+      <p class="subtitle">{t(lang, 'about.subtitle')}</p>
+    </header>
+
+    <div class="about-grid">
+      <!-- 轉型歷程 -->
+      <div class="about-card">
+        <h2>{t(lang, 'about.timeline_title')}</h2>
+        <ul class="timeline">
+          {timelineKeys.map(yr => (
+            <li>
+              <span class="yr">{yr}</span>
+              {t(lang, `about.timeline.${yr}` as any)}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- 技能樹 -->
+      <div class="about-card">
+        <h2>{t(lang, 'about.skills_title')}</h2>
+        <div class="skills">
+          {skills.map(({ key, pct, cls }) => (
+            <div class="skill-row">
+              <span class="sk-name">{t(lang, `about.skills.${key}` as any)}</span>
+              <div class="sk-track">
+                <div class={`sk-fill ${cls}`} style={`width:${pct}%`}></div>
+              </div>
+              <span class="sk-pct">{pct}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 核心觀點 -->
+    <section class="philosophy-section">
+      <h2 class="sec-title">{t(lang, 'about.philosophy_title')}</h2>
+      <div class="philosophy-grid">
+        <div class="philo-card">
+          <div class="philo-icon">📊</div>
+          <h3>{t(lang, 'about.philo1_title')}</h3>
+          <p>{t(lang, 'about.philo1_body')}</p>
+        </div>
+        <div class="philo-card">
+          <div class="philo-icon">🔮</div>
+          <h3>{t(lang, 'about.philo2_title')}</h3>
+          <p>{t(lang, 'about.philo2_body')}</p>
+        </div>
+        <div class="philo-card">
+          <div class="philo-icon">💻</div>
+          <h3>{t(lang, 'about.philo3_title')}</h3>
+          <p>{t(lang, 'about.philo3_body')}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 聯絡 -->
+    <section class="contact-section">
+      <h2 class="sec-title">{t(lang, 'about.contact_title')}</h2>
+      <div class="contact-links">
+        {contactLinks.map(link => (
+          <a
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+            class="contact-btn"
+          >
+            <span>{link.icon}</span> {link.label}
+          </a>
+        ))}
+      </div>
+      <p class="contact-note">{t(lang, 'about.contact_note')}</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-page { padding: 60px 20px 80px; }
+
+  .about-header { margin-bottom: 48px; }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .4em;
+    color: var(--gold-dim);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 42px;
+    color: var(--text-bright);
+    letter-spacing: .06em;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: 16px;
+    color: var(--text-dim);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 50px;
+  }
+
+  .about-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--gold);
+    margin-bottom: 20px;
+    letter-spacing: .06em;
+  }
+
+  /* ── 時間軸 ── */
+  .timeline {
+    list-style: none;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px; top: 6px; bottom: 6px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .timeline li {
+    position: relative;
+    padding: 0 0 20px 36px;
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: 1px; top: 6px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--gold-dim);
+  }
+
+  .yr {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--gold);
+    font-size: 13px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── 技能樹 ── */
+  .skill-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .sk-name {
+    width: 100px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .sk-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .sk-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 1s var(--ease);
+  }
+
+  .sk-fill.g { background: var(--gold); }
+  .sk-fill.j { background: var(--tech); }
+  .sk-fill.v { background: var(--destiny); }
+  .sk-fill.i { background: var(--system); }
+
+  .sk-pct {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 32px;
+    text-align: right;
+  }
+
+  /* ── 核心觀點 ── */
+  .philosophy-section, .contact-section { margin-bottom: 50px; }
+
+  .sec-title {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--text-bright);
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .philo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+  }
+
+  .philo-icon { font-size: 28px; margin-bottom: 12px; }
+
+  .philo-card h3 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .philo-card p {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  /* ── 聯絡 ── */
+  .contact-links { display: flex; gap: 12px; margin-bottom: 14px; }
+
+  .contact-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    color: var(--text-dim);
+    transition: all .2s;
+  }
+
+  .contact-btn:hover {
+    border-color: var(--gold-dim);
+    color: var(--gold);
+  }
+
+  .contact-note {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ── 響應式 ── */
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .philosophy-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+  }
+</style>

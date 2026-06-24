@@ -1,0 +1,305 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t, getLocaleFromAstro, type Locale } from '@/i18n';
+
+const lang = getLocaleFromAstro(Astro);
+
+const CONTACT_EMAIL = 'f1e2n5g@gmail.com';
+const UPDATED = '2026-06-24';
+
+type Section = { h: string; p?: string[]; ul?: string[] };
+type Doc = { title: string; subtitle: string; updatedLabel: string; sections: Section[] };
+
+const docs: Record<Locale, Doc> = {
+  'zh-TW': {
+    title: '隱私權政策',
+    subtitle: '我們如何蒐集、使用與保護你的資料',
+    updatedLabel: '最後更新',
+    sections: [
+      {
+        h: '1. 概述',
+        p: [
+          `Aciemind（銳利思維，網址 aciemind.com，以下稱「本站」）尊重每一位訪客的隱私。本政策說明當你瀏覽本站時，我們會蒐集哪些資訊、如何使用，以及你擁有的選擇權。使用本站即表示你同意本政策所述的做法。`,
+        ],
+      },
+      {
+        h: '2. 我們蒐集的資訊',
+        p: ['本站僅蒐集為了提供與改善服務所必要的最少資訊：'],
+        ul: [
+          '技術日誌：IP 位址、瀏覽器類型、裝置與作業系統、來訪頁面與時間，用於資安防護與流量統計。',
+          '使用行為：你瀏覽、拍手、分享或留言的文章，用於計算熱門度與顯示統計。',
+          '留言資料：你主動填寫的暱稱與留言內容。本站不要求註冊帳號。',
+          '本機儲存：佈景主題（深淺色）等偏好設定，儲存在你的瀏覽器本機，不會上傳。',
+        ],
+      },
+      {
+        h: '3. Cookie 與類似技術',
+        p: [
+          '本站及第三方服務會使用 Cookie 與類似技術，以維持網站運作、記住你的偏好、進行流量分析並放送廣告。你可以隨時透過瀏覽器設定停用 Cookie，但部分功能可能因此受影響。',
+        ],
+      },
+      {
+        h: '4. 第三方廣告（Google AdSense）',
+        p: [
+          '本站使用 Google AdSense 放送廣告。Google 作為第三方供應商，會使用 Cookie 在本站放送廣告。',
+          'Google 使用廣告 Cookie，能根據使用者造訪本站及其他網站的紀錄放送個人化廣告。',
+          '使用者可前往 Google 廣告設定（Ads Settings）停用個人化廣告；或前往 aboutads.info 停用部分第三方供應商的 Cookie。',
+        ],
+      },
+      {
+        h: '5. 其他第三方服務',
+        p: ['本站使用下列第三方服務以維持運作：'],
+        ul: [
+          'Cloudflare：提供主機、CDN、資安與機器人驗證（Turnstile）。',
+          'Google AdSense：廣告放送（見第 4 點）。',
+        ],
+      },
+      {
+        h: '6. 資料的使用與分享',
+        p: [
+          '我們僅將蒐集到的資訊用於營運與改善本站、防止濫用、以及放送相關廣告。除法律要求或為維護本站與使用者權益之必要外，我們不會販售或出租你的個人資料給第三方。',
+        ],
+      },
+      {
+        h: '7. 你的權利',
+        p: [
+          '你可以隨時透過瀏覽器停用或清除 Cookie、調整廣告偏好，或來信要求刪除你所提交的留言資料。',
+        ],
+      },
+      {
+        h: '8. 兒童隱私',
+        p: ['本站內容面向成年讀者，並非以未滿 16 歲之兒童為對象，我們不會主動蒐集兒童的個人資料。'],
+      },
+      {
+        h: '9. 政策更新',
+        p: ['本政策可能因服務調整或法規要求而更新。任何變更將於本頁公告，並更新頁首的「最後更新」日期。'],
+      },
+      {
+        h: '10. 聯絡我們',
+        p: [`如對本隱私權政策有任何疑問，歡迎來信：${CONTACT_EMAIL}`],
+      },
+    ],
+  },
+  'zh-CN': {
+    title: '隐私政策',
+    subtitle: '我们如何收集、使用与保护你的数据',
+    updatedLabel: '最后更新',
+    sections: [
+      {
+        h: '1. 概述',
+        p: [
+          `Aciemind（锐利思维，网址 aciemind.com，以下称“本站”）尊重每一位访客的隐私。本政策说明当你浏览本站时，我们会收集哪些信息、如何使用，以及你拥有的选择权。使用本站即表示你同意本政策所述的做法。`,
+        ],
+      },
+      {
+        h: '2. 我们收集的信息',
+        p: ['本站仅收集为提供与改善服务所必要的最少信息：'],
+        ul: [
+          '技术日志：IP 地址、浏览器类型、设备与操作系统、来访页面与时间，用于安全防护与流量统计。',
+          '使用行为：你浏览、点赞、分享或评论的文章，用于计算热门度与显示统计。',
+          '评论数据：你主动填写的昵称与评论内容。本站不要求注册账号。',
+          '本地存储：主题（深浅色）等偏好设置，保存在你的浏览器本地，不会上传。',
+        ],
+      },
+      {
+        h: '3. Cookie 与类似技术',
+        p: [
+          '本站及第三方服务会使用 Cookie 与类似技术，以维持网站运作、记住你的偏好、进行流量分析并投放广告。你可以随时通过浏览器设置停用 Cookie，但部分功能可能因此受影响。',
+        ],
+      },
+      {
+        h: '4. 第三方广告（Google AdSense）',
+        p: [
+          '本站使用 Google AdSense 投放广告。Google 作为第三方供应商，会使用 Cookie 在本站投放广告。',
+          'Google 使用广告 Cookie，能根据用户访问本站及其他网站的记录投放个性化广告。',
+          '用户可前往 Google 广告设置（Ads Settings）停用个性化广告；或前往 aboutads.info 停用部分第三方供应商的 Cookie。',
+        ],
+      },
+      {
+        h: '5. 其他第三方服务',
+        p: ['本站使用下列第三方服务以维持运作：'],
+        ul: [
+          'Cloudflare：提供主机、CDN、安全与人机验证（Turnstile）。',
+          'Google AdSense：广告投放（见第 4 点）。',
+        ],
+      },
+      {
+        h: '6. 数据的使用与分享',
+        p: [
+          '我们仅将收集到的信息用于运营与改善本站、防止滥用，以及投放相关广告。除法律要求或为维护本站与用户权益之必要外，我们不会出售或出租你的个人数据给第三方。',
+        ],
+      },
+      {
+        h: '7. 你的权利',
+        p: [
+          '你可以随时通过浏览器停用或清除 Cookie、调整广告偏好，或来信要求删除你所提交的评论数据。',
+        ],
+      },
+      {
+        h: '8. 儿童隐私',
+        p: ['本站内容面向成年读者，并非以未满 16 岁之儿童为对象，我们不会主动收集儿童的个人数据。'],
+      },
+      {
+        h: '9. 政策更新',
+        p: ['本政策可能因服务调整或法规要求而更新。任何变更将在本页公告，并更新页首的“最后更新”日期。'],
+      },
+      {
+        h: '10. 联系我们',
+        p: [`如对本隐私政策有任何疑问，欢迎来信：${CONTACT_EMAIL}`],
+      },
+    ],
+  },
+  en: {
+    title: 'Privacy Policy',
+    subtitle: 'How we collect, use, and protect your data',
+    updatedLabel: 'Last updated',
+    sections: [
+      {
+        h: '1. Overview',
+        p: [
+          `Aciemind (aciemind.com, the "Site") respects the privacy of every visitor. This policy explains what information we collect when you browse the Site, how we use it, and the choices available to you. By using the Site, you agree to the practices described here.`,
+        ],
+      },
+      {
+        h: '2. Information We Collect',
+        p: ['We collect only the minimum information necessary to provide and improve the Site:'],
+        ul: [
+          'Technical logs: IP address, browser type, device and operating system, pages visited and timestamps, used for security and traffic analytics.',
+          'Usage activity: which articles you view, clap for, share, or comment on, used to compute popularity and display statistics.',
+          'Comment data: the nickname and comment text you choose to submit. No account registration is required.',
+          'Local storage: preferences such as theme (light/dark) are stored locally in your browser and are not uploaded.',
+        ],
+      },
+      {
+        h: '3. Cookies and Similar Technologies',
+        p: [
+          'The Site and third-party services use cookies and similar technologies to operate the website, remember your preferences, analyze traffic, and serve ads. You can disable cookies in your browser settings at any time, though some features may be affected.',
+        ],
+      },
+      {
+        h: '4. Third-Party Advertising (Google AdSense)',
+        p: [
+          'This Site uses Google AdSense to serve advertisements. Google, as a third-party vendor, uses cookies to serve ads on this Site.',
+          "Google's use of advertising cookies enables it and its partners to serve personalized ads based on your visits to this Site and other sites on the Internet.",
+          'You may opt out of personalized advertising by visiting Google Ads Settings, or opt out of some third-party vendors’ use of cookies at aboutads.info.',
+        ],
+      },
+      {
+        h: '5. Other Third-Party Services',
+        p: ['The Site relies on the following third-party services to operate:'],
+        ul: [
+          'Cloudflare: hosting, CDN, security, and bot verification (Turnstile).',
+          'Google AdSense: ad serving (see section 4).',
+        ],
+      },
+      {
+        h: '6. Use and Sharing of Data',
+        p: [
+          'We use the information we collect solely to operate and improve the Site, prevent abuse, and serve relevant ads. We do not sell or rent your personal data to third parties, except as required by law or as necessary to protect the Site and its users.',
+        ],
+      },
+      {
+        h: '7. Your Rights',
+        p: [
+          'You may disable or clear cookies in your browser, adjust your ad preferences, or email us to request deletion of comment data you have submitted, at any time.',
+        ],
+      },
+      {
+        h: '8. Children’s Privacy',
+        p: ['The Site is intended for adult readers and is not directed at children under 16. We do not knowingly collect personal data from children.'],
+      },
+      {
+        h: '9. Changes to This Policy',
+        p: ['This policy may be updated due to service changes or legal requirements. Any changes will be posted on this page and reflected in the "Last updated" date at the top.'],
+      },
+      {
+        h: '10. Contact Us',
+        p: [`If you have any questions about this Privacy Policy, please email us at ${CONTACT_EMAIL}.`],
+      },
+    ],
+  },
+};
+
+const doc = docs[lang];
+---
+
+<BaseLayout title={doc.title} description={doc.subtitle}>
+  <div class="legal-page container">
+    <header class="legal-header">
+      <h1>{doc.title}</h1>
+      <p class="subtitle">{doc.subtitle}</p>
+      <p class="updated">{doc.updatedLabel}：{UPDATED}</p>
+    </header>
+
+    <article class="legal-body">
+      {doc.sections.map(sec => (
+        <section class="legal-section">
+          <h2>{sec.h}</h2>
+          {sec.p?.map(para => <p>{para}</p>)}
+          {sec.ul && (
+            <ul>
+              {sec.ul.map(item => <li>{item}</li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-page { padding: 60px 20px 80px; max-width: 820px; }
+
+  .legal-header { margin-bottom: 40px; }
+  .legal-header h1 {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: 36px;
+    color: var(--text-bright);
+    letter-spacing: .04em;
+    line-height: 1.2;
+  }
+  .subtitle {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--text-dim);
+  }
+  .updated {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: .05em;
+  }
+
+  .legal-section { margin-bottom: 32px; }
+  .legal-section h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--gold);
+    margin-bottom: 14px;
+    letter-spacing: .04em;
+  }
+  .legal-section p {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.9;
+    margin-bottom: 12px;
+  }
+  .legal-section ul {
+    margin: 4px 0 12px;
+    padding-left: 22px;
+  }
+  .legal-section li {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 8px;
+    list-style: disc;
+  }
+
+  @media (max-width: 768px) {
+    .legal-header h1 { font-size: 28px; }
+  }
+</style>
