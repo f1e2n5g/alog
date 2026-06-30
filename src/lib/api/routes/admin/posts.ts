@@ -5,13 +5,15 @@
  * - PUT    /api/admin/posts/:id
  * - DELETE /api/admin/posts/:id
  * - POST   /api/admin/posts/bulk
+ * - POST   /api/admin/posts/bulk-redistribute
  */
 import { Hono } from 'hono';
 import { requireAdmin } from '../../middlewares/auth';
 import { errorResponse } from '../../errors';
 import { parseId, requireFields } from '../../validate';
 import { renderAndSavePost, buildPostBody, assertSlugAvailable } from '../../helpers/posts';
-import { getAdminPosts, softDeletePost, syncPostTags, ensureFeaturedOrder, reorderFeaturedPost, type PostStatus } from '@lib/db';
+import { getAdminPosts, softDeletePost, syncPostTags, ensureFeaturedOrder, reorderFeaturedPost, type PostStatus, ADMIN_POST_SORTS, type AdminPostSort, type SortDir } from '@lib/db';
+import { redistributePost } from '@lib/socialDistribute';
 import type { Bindings } from '../../context';
 
 const r = new Hono<{ Bindings: Bindings }>();
@@ -31,6 +33,11 @@ r.get('/', async (c) => {
   const channel = c.req.query('channel') ?? undefined;
   const featuredParam = c.req.query('featured');
   const featured = featuredParam === '1' ? true : featuredParam === '0' ? false : undefined;
+  const sortParam = c.req.query('sort');
+  const sort: AdminPostSort = sortParam && (ADMIN_POST_SORTS as readonly string[]).includes(sortParam)
+    ? (sortParam as AdminPostSort)
+    : 'created_at';
+  const dir: SortDir = c.req.query('dir') === 'asc' ? 'asc' : 'desc';
   const limit = 20;
 
   const { posts, total } = await getAdminPosts(c.env.DB, {
@@ -40,6 +47,8 @@ r.get('/', async (c) => {
     offset: (page - 1) * limit,
     search,
     featured,
+    sort,
+    dir,
   });
   return c.json({ posts, total, page, totalPages: Math.ceil(total / limit) });
 });
@@ -136,6 +145,18 @@ r.put('/:id', async (c) => {
   return c.json({ ok: true, status, published_at: publishedAt });
 });
 
+// 手動重新分發到社群（後台按鈕）— 強制再送一次 Make webhook
+r.post('/:id/redistribute', async (c) => {
+  const id = parseId(c.req.param('id'));
+  if (!id) return errorResponse(c, 'INVALID_ID', 'invalid id', 400);
+  const result = await redistributePost(c.env.DB, c.env, id);
+  if (result === 'not_found') return errorResponse(c, 'NOT_FOUND', 'not found', 404);
+  if (result === 'not_published') return errorResponse(c, 'NOT_PUBLISHED', '只有已發佈文章可分發', 400);
+  if (result === 'no_webhook') return errorResponse(c, 'NO_WEBHOOK', '尚未設定 MAKE_WEBHOOK_URL', 400);
+  if (result === 'webhook_failed') return errorResponse(c, 'WEBHOOK_FAILED', 'Make webhook 回應失敗，請稍後再試', 502);
+  return c.json({ ok: true });
+});
+
 // 刪除（軟刪除）
 r.delete('/:id', async (c) => {
   const id = parseId(c.req.param('id'));
@@ -186,6 +207,35 @@ r.post('/bulk', async (c) => {
     return errorResponse(c, 'UNKNOWN_ACTION', 'unknown action', 400);
   }
   return c.json({ ok: true, affected: ids.length });
+});
+
+// 批次重新分發到社群（每篇獨立打一次 Make webhook，回傳逐篇結果）
+// 限制：單次最多 50 篇（避免 webhook 阻塞太久）
+r.post('/bulk-redistribute', async (c) => {
+  const { ids } = await c.req.json().catch(() => ({})) as { ids?: number[] };
+  if (!Array.isArray(ids) || !ids.length) {
+    return errorResponse(c, 'IDS_REQUIRED', 'ids required', 400);
+  }
+  if (ids.length > 50) {
+    return errorResponse(c, 'TOO_MANY_IDS', '單次最多 50 篇', 400);
+  }
+  // 數字去重 + 過濾
+  const uniqIds = Array.from(new Set(ids.filter((n): n is number => typeof n === 'number' && Number.isFinite(n))));
+  if (!uniqIds.length) {
+    return errorResponse(c, 'IDS_REQUIRED', 'ids required', 400);
+  }
+
+  const results: Array<{ id: number; ok: boolean; reason?: string }> = [];
+  for (const id of uniqIds) {
+    const result = await redistributePost(c.env.DB, c.env, id);
+    results.push({
+      id,
+      ok: result === true,
+      reason: result === true ? undefined : result,
+    });
+  }
+  const success = results.filter(r => r.ok).length;
+  return c.json({ ok: true, total: uniqIds.length, success, results });
 });
 
 export default r;

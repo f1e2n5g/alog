@@ -777,11 +777,32 @@ export async function deleteChannel(db: D1Database, slug: string): Promise<void>
   await db.prepare(`DELETE FROM channels WHERE slug = ?`).bind(slug).run();
 }
 
+/** 後台列表可排序的欄位白名單（防止 SQL injection） */
+export const ADMIN_POST_SORTS = ['created_at', 'updated_at', 'published_at', 'views', 'claps', 'title'] as const;
+export type AdminPostSort = typeof ADMIN_POST_SORTS[number];
+export type SortDir = 'asc' | 'desc';
+
 export async function getAdminPosts(
   db: D1Database,
-  opts: { status?: PostStatus; channel?: Channel; limit?: number; offset?: number; search?: string; featured?: boolean } = {}
+  opts: {
+    status?: PostStatus;
+    channel?: Channel;
+    limit?: number;
+    offset?: number;
+    search?: string;
+    featured?: boolean;
+    sort?: AdminPostSort;
+    dir?: SortDir;
+  } = {}
 ): Promise<{ posts: Post[]; total: number }> {
   const { status, channel, limit = 20, offset = 0, search, featured } = opts;
+  const rawSort = opts.sort ?? 'created_at';
+  const rawDir = opts.dir ?? 'desc';
+  // 白名單校驗（即使呼叫端傳入怪字串也安全）
+  const sort: AdminPostSort = (ADMIN_POST_SORTS as readonly string[]).includes(rawSort)
+    ? (rawSort as AdminPostSort)
+    : 'created_at';
+  const dir: 'ASC' | 'DESC' = rawDir === 'asc' ? 'ASC' : 'DESC';
 
   const conditions = ['deleted_at IS NULL'];
   const params: (string | number)[] = [];
@@ -796,7 +817,10 @@ export async function getAdminPosts(
   }
 
   const where = conditions.join(' AND ');
-  const orderBy = featured === true ? 'featured_order ASC, created_at DESC' : 'created_at DESC';
+  // 精選文章保持手動排序（featured_order），但使用者明確選了 views/claps 排序時仍 honor 該選擇
+  const orderBy = (featured === true && sort === 'created_at')
+    ? 'featured_order ASC, created_at DESC'
+    : `${sort} ${dir}, created_at DESC`;
 
   const [{ results }, countRow] = await Promise.all([
     db.prepare(`SELECT * FROM posts WHERE ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`)

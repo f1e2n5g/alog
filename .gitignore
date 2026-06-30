@@ -1,0 +1,112 @@
+# 相依套件
+node_modules/
+
+# 建置輸出
+dist/
+.astro/
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# 暫時性 secrets 檔（設定完即刪，勿 commit）
+social-secrets.json
+*-secrets.json
+
+# 環境變數
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+
+# 日誌與暫存
+*.log
+.DS_Store
+
+
+# ============================================================
+# 公開 GitHub 加的安全網（將軍的鐵血軍師 2026-06-30）
+# ============================================================
+
+# 環境變數 / Secrets（任何含密鑰的設定檔）
+.env
+.env.*
+.env.example
+!.env.example
+.env.production
+.env.local
+.env.*.local
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+credentials.json
+secrets.json
+service-account*.json
+
+# AI 助手 / IDE 配置（個人工具，不公開）
+.claude/
+.agents/
+.openclaw/
+.opencode/
+.qwen/
+.aistudio/
+.cursor/
+.windsurf/
+
+# 大型輸出 / 編譯產物（不該進 git）
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+venv*/
+dist/
+build/
+.next/
+.open-next/
+.nuxt/
+.astro/
+.output/
+.vercel/
+.turbo/
+.worktrees/
+.backups/
+
+# 測試 / 日誌
+coverage/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 媒體輸出（避免大型檔案被誤推）
+*.mp4
+*.mov
+*.avi
+*.mkv
+video_out/
+albums/
